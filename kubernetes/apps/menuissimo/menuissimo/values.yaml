@@ -1,0 +1,98 @@
+controllers:
+  menuissimo:
+    # Demo runs on in-memory storage: one replica, and every restart resets tables to empty.
+    strategy: Recreate
+
+    pod:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+
+    containers:
+      web:
+        image: &image
+          repository: harbor.rbl.lol/menuissimo/menuissimo
+          tag: 0.1.0@sha256:481e49d1ee5b3b93f0142237ec2e0ed8ff7cdd1223c2e8269e91bcdf76ae7ac4
+          pullPolicy: IfNotPresent
+        env:
+          # The browser calls the API on the same host; the HTTPRoute sends /guest and /waiter/orders to it
+          PUBLIC_MENUISSIMO_API_BASE_URL: https://menuissimo.rbl.lol
+          ORIGIN: https://menuissimo.rbl.lol
+        probes:
+          liveness: &webProbes
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: &webPort 3000
+              periodSeconds: 10
+          readiness: *webProbes
+        resources: &resources
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext: &securityContext
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+
+      api:
+        image: *image
+        command: ["menuissimo-api"]
+        env:
+          MENUISSIMO_STORAGE: memory
+          # Seeds the trattoria menu and tables 7/12; also enables the no-login waiter view and local POS stand-in
+          MENUISSIMO_DEV_SEED: demo
+          MENUISSIMO_ALLOWED_ORIGINS: https://menuissimo.rbl.lol
+        probes:
+          liveness: &apiProbes
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: &apiPort 8080
+              periodSeconds: 10
+          readiness: *apiProbes
+        resources: *resources
+        securityContext: *securityContext
+
+service:
+  app:
+    controller: menuissimo
+    ports:
+      http:
+        port: *webPort
+      api:
+        port: *apiPort
+
+route:
+  app:
+    hostnames:
+      - menuissimo.rbl.lol
+    parentRefs:
+      - name: external
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: *apiPort
+        matches:
+          - path:
+              type: PathPrefix
+              value: /guest
+          - path:
+              type: PathPrefix
+              value: /waiter/orders
+      - backendRefs:
+          - identifier: app
+            port: *webPort
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
