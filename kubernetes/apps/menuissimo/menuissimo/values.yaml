@@ -13,7 +13,7 @@ controllers:
       web:
         image: &image
           repository: harbor.rbl.lol/menuissimo/menuissimo
-          tag: 0.2.0@sha256:a05c033ca7080fcf6513ba056e6b7c688998455e0505d2ef82d97d90f3b32f00
+          tag: 0.3.0@sha256:3a6355b95b7941a2ae94d80aca9ef4ac19e057d5f0ca38d0460f8c3bc3ee19cf
           pullPolicy: IfNotPresent
         env:
           # The browser calls the API on the same host; the HTTPRoute sends /guest and /waiter/orders to it
