@@ -1,0 +1,17 @@
+---
+# LAN access for the watcher and agent tools on the operator's Mac.
+apiVersion: v1
+kind: Service
+metadata:
+  name: screeps-pg-lan
+  annotations:
+    lbipam.cilium.io/ips: 192.168.0.64
+spec:
+  type: LoadBalancer
+  selector:
+    cnpg.io/cluster: screeps-pg
+    cnpg.io/instanceRole: primary
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

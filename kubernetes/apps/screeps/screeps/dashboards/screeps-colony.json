@@ -1,0 +1,936 @@
+{
+ "uid": "screeps-colony",
+ "title": "Screeps colony",
+ "tags": [
+  "screeps"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": true,
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "graphTooltip": 1,
+ "templating": {
+  "list": [
+   {
+    "name": "room",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "screeps"
+    },
+    "query": "SELECT DISTINCT room FROM room_stats ORDER BY 1",
+    "refresh": 1,
+    "current": {
+     "text": "W28S57",
+     "value": "W28S57"
+    },
+    "definition": "SELECT DISTINCT room FROM room_stats ORDER BY 1"
+   }
+  ]
+ },
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "name": "Deploy: improved",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "screeps"
+    },
+    "enable": true,
+    "iconColor": "green",
+    "target": {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT d.ts AS time, 'Deploy #' || d.id || ' ' || left(d.sha, 7) || ' (' || d.kind || coalesce(', review #' || d.review_id, '') || ')' || coalesce(E'\\n' || o.verdict || ': ' || o.notes, '') AS text, coalesce(o.verdict, 'pending') AS tags\nFROM deploys d LEFT JOIN deploy_outcomes o ON o.deploy_id = d.id WHERE $__timeFilter(d.ts) AND o.verdict = 'improved'"
+    }
+   },
+   {
+    "name": "Deploy: regressed",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "screeps"
+    },
+    "enable": true,
+    "iconColor": "red",
+    "target": {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT d.ts AS time, 'Deploy #' || d.id || ' ' || left(d.sha, 7) || ' (' || d.kind || coalesce(', review #' || d.review_id, '') || ')' || coalesce(E'\\n' || o.verdict || ': ' || o.notes, '') AS text, coalesce(o.verdict, 'pending') AS tags\nFROM deploys d LEFT JOIN deploy_outcomes o ON o.deploy_id = d.id WHERE $__timeFilter(d.ts) AND o.verdict = 'regressed'"
+    }
+   },
+   {
+    "name": "Deploy: pending/neutral",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "screeps"
+    },
+    "enable": true,
+    "iconColor": "blue",
+    "target": {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT d.ts AS time, 'Deploy #' || d.id || ' ' || left(d.sha, 7) || ' (' || d.kind || coalesce(', review #' || d.review_id, '') || ')' || coalesce(E'\\n' || o.verdict || ': ' || o.notes, '') AS text, coalesce(o.verdict, 'pending') AS tags\nFROM deploys d LEFT JOIN deploy_outcomes o ON o.deploy_id = d.id WHERE $__timeFilter(d.ts) AND (o.verdict IS NULL OR o.verdict IN ('neutral', 'inconclusive'))"
+    }
+   },
+   {
+    "name": "RCL up",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "screeps"
+    },
+    "enable": true,
+    "iconColor": "purple",
+    "target": {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, 'RCL ' || (data->>'rcl') || ' in ' || room AS text, 'rcl' AS tags FROM events WHERE kind = 'rcl' AND $__timeFilter(ts)"
+    }
+   },
+   {
+    "name": "Hostiles",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "screeps"
+    },
+    "enable": true,
+    "iconColor": "orange",
+    "target": {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, 'Hostile: ' || coalesce(data::text, '') AS text, 'hostile' AS tags FROM events WHERE kind IN ('hostile', 'safemode') AND $__timeFilter(ts)"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "RCL",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, rcl FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Controller progress",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, 100.0*progress/NULLIF(progress_total,0) AS progress FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Harvest / tick",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, harvest FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) AND harvest IS NOT NULL ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Source use",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, 100.0*harvest/NULLIF(source_cap,0) AS util FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) AND harvest IS NOT NULL ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "percent",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 50
+       },
+       {
+        "color": "green",
+        "value": 70
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "CPU bucket",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS time, bucket FROM tick_stats WHERE $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Open insights",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT now() AS time, count(*) AS open FROM insights WHERE status = 'open'"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 4
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Income vs capacity (energy/tick)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, harvest AS \"harvested\", source_cap AS \"source capacity\", upkeep AS \"creep upkeep\" FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) AND harvest IS NOT NULL ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "spanNulls": true,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "Harvested energy against what the sources regenerate. Upkeep = body cost of living creeps spread over their lifetime."
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Where energy goes (energy/tick)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, upgrade, build, repair, spawn_energy AS spawn FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) AND harvest IS NOT NULL ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "stacking": {
+       "mode": "normal"
+      },
+      "spanNulls": true,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Controller progress",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, progress AS \"progress\", progress_total AS \"to next RCL\" FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "spanNulls": true,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "Idle share by role",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, role AS metric, 100*idle AS value FROM role_stats WHERE room = '$room' AND $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "spanNulls": true,
+      "showPoints": "never"
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "Share of creep-ticks with no action, no load change and no movement."
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Creeps by role",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, role AS metric, n AS value FROM role_stats WHERE room = '$room' AND $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 50,
+      "stacking": {
+       "mode": "normal"
+      },
+      "spanNulls": true,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Spawn",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 20,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, 100*spawn_busy AS \"busy\", 100*spawn_idle_full AS \"idle while full\", 100.0*energy/NULLIF(energy_cap,0) AS \"energy fill\" FROM room_stats WHERE room = '$room' AND $__timeFilter(ts) AND harvest IS NOT NULL ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "spanNulls": true,
+      "showPoints": "never"
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "CPU",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 20,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, cpu AS \"used\", 20 AS \"limit\" FROM tick_stats WHERE $__timeFilter(ts) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "spanNulls": true,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "table",
+   "title": "Deploys",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT d.id AS \"#\", d.ts AS deployed, left(d.sha, 7) AS sha, d.kind, d.review_id AS review,\n  coalesce(o.verdict, 'pending') AS outcome, (SELECT string_agg(finding_id::text, ', ') FROM finding_fixes f WHERE f.deploy_id = d.id) AS fixes, o.notes\n  FROM deploys d LEFT JOIN deploy_outcomes o ON o.deploy_id = d.id ORDER BY d.id DESC LIMIT 50"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "outcome"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "improved": {
+            "color": "green",
+            "index": 0
+           },
+           "regressed": {
+            "color": "red",
+            "index": 1
+           },
+           "neutral": {
+            "color": "blue",
+            "index": 2
+           },
+           "inconclusive": {
+            "color": "gray",
+            "index": 3
+           },
+           "pending": {
+            "color": "transparent",
+            "index": 4
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
+   "id": 15,
+   "type": "table",
+   "title": "Reviewers",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 27,
+    "w": 10,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT reviewer, count(*) AS findings,\n  count(*) FILTER (WHERE coalesce(override_verdict, judge_verdict) = 'valid') AS valid,\n  count(*) FILTER (WHERE coalesce(override_verdict, judge_verdict) = 'invalid') AS invalid,\n  round(100.0 * count(*) FILTER (WHERE coalesce(override_verdict, judge_verdict) = 'valid') / NULLIF(count(*), 0)) AS \"precision %\",\n  (SELECT count(*) FROM finding_fixes ff JOIN review_findings f2 ON f2.id = ff.finding_id WHERE f2.reviewer = f.reviewer) AS fixed,\n  round(avg(r.duration_s)) AS \"avg s\"\n  FROM review_findings f LEFT JOIN LATERAL (SELECT duration_s FROM reviewer_runs r WHERE r.review_id = f.review_id AND r.reviewer = f.reviewer LIMIT 1) r ON true\n  GROUP BY reviewer ORDER BY valid DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 16,
+   "type": "table",
+   "title": "Open insights",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "screeps"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "screeps"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT severity, rule, room, opened_ts AS opened, message FROM insights WHERE status = 'open' ORDER BY severity DESC, opened_ts"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {}
+  }
+ ]
+}
