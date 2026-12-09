@@ -4,5 +4,6 @@ resources:
   - harbor-admin-secret.yaml
   - nfs-registry-pv.yaml
   - database-fsgroup-policy.yaml
+  - harbor-stable-secrets.yaml
 generators:
   - secret-generator.yaml

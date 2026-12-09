@@ -20,6 +20,8 @@ existingSecretAdminPassword: harbor-admin-secret
 existingSecretSecretKey: harbor-secret-key
 
 registry:
+  existingSecret: harbor-internal-secrets
+  existingSecretKey: REGISTRY_HTTP_SECRET
   credentials:
     existingSecret: harbor-registry-credentials
 
@@ -43,7 +45,17 @@ persistence:
     filesystem:
       rootdirectory: /storage
 
+# Chart-generated secrets are re-randomised on every Argo render; pin them to
+# Secrets in config/harbor-stable-secrets.yaml so pods don't roll on each commit.
+core:
+  existingSecret: harbor-internal-secrets
+  existingXsrfSecret: harbor-xsrf
+  existingXsrfSecretKey: CSRF_KEY
+  secretName: harbor-token
+
 jobservice:
+  existingSecret: harbor-internal-secrets
+  existingSecretKey: JOBSERVICE_SECRET
   jobLoggers:
     - database
 
