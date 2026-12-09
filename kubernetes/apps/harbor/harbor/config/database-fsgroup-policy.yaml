@@ -1,0 +1,35 @@
+---
+# The harbor chart hardcodes `fsGroup: 999` on the harbor-database pod and has no
+# knob for fsGroupChangePolicy. With the default policy (Always), kubelet re-applies
+# fsGroup recursively (chmod g+rwX + setgid) every time it (re)sets up the Longhorn
+# volume, which leaves PGDATA at 2770. Postgres refuses to start on group-writable
+# data dirs, and the chart's data-permissions-ensurer init container only runs on pod
+# creation, not on container restarts, so the pod crash-loops (2026-12-07 outage).
+# OnRootMismatch makes kubelet skip the recursive walk once the volume root already
+# carries the fsGroup, so the init container's `chmod -R 700` sticks.
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: harbor-database-fsgroup-change-policy
+spec:
+  admission: true
+  background: false
+  rules:
+    - name: on-root-mismatch
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              operations:
+                - CREATE
+              selector:
+                matchLabels:
+                  app: harbor
+                  component: database
+      skipBackgroundRequests: true
+      mutate:
+        patchStrategicMerge:
+          spec:
+            securityContext:
+              fsGroupChangePolicy: OnRootMismatch

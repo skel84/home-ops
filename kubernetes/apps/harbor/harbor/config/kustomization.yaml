@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - harbor-admin-secret.yaml
   - nfs-registry-pv.yaml
+  - database-fsgroup-policy.yaml
 generators:
   - secret-generator.yaml
