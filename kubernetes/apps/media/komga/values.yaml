@@ -17,7 +17,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/gotson/komga
-          tag: latest@sha256:3ae42f88511211e0ec2637d88f3df1b709d07cfb093427e58444ae200a62608e
+          tag: latest@sha256:3585021bc37f2a6dd4247c7501c918cf5d760f4e20aaded6cbdc02730369e115
           pullPolicy: IfNotPresent
         env:
           TZ: "Europe/Rome"
