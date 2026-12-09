@@ -108,7 +108,7 @@
      "rawQuery": true,
      "editorMode": "code",
      "format": "table",
-     "rawSql": "SELECT ts AS time, 'RCL ' || (data->>'rcl') || ' in ' || room AS text, 'rcl' AS tags FROM events WHERE kind = 'rcl' AND $__timeFilter(ts)"
+     "rawSql": "SELECT ts AS time, 'RCL ' || (data->>'level') || ' in ' || room AS text, 'rcl' AS tags FROM events WHERE kind = 'rcl' AND $__timeFilter(ts)"
     }
    },
    {
