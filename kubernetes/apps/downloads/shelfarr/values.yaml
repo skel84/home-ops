@@ -15,7 +15,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/pedro-revez-silva/shelfarr
-          tag: latest@sha256:49c1968b07d0f2b476611221073bc692034028fd5951060ddb1bcf2bdbb495d6
+          tag: latest@sha256:da5497433582154ae45e3147a7f41c91f5ea29beda03e0ef4df881faaf1aa115
           pullPolicy: IfNotPresent
         env:
           CHOWN_ON_START: auto
