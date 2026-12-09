@@ -1,0 +1,46 @@
+---
+# Phase 2 collector (shadow mode): the bot's console and CPU feeds into screeps-pg, schema `live`.
+# Source: vibeslop/ops tools/collector (private Forgejo); image built by the operator and pushed to Harbor.
+# It subscribes to no rooms, so it doesn't compete for room slots with the Mac watcher or a web client.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: screeps-collector
+  namespace: screeps
+  labels: { app: screeps-collector }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }  # one socket and one writer at a time
+  selector:
+    matchLabels: { app: screeps-collector }
+  template:
+    metadata:
+      labels: { app: screeps-collector }
+    spec:
+      imagePullSecrets: [{ name: harbor-pull }]
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: collector
+          image: harbor.rbl.lol/screeps/collector:ebe56e1
+          env:
+            - name: SCREEPS_TOKEN
+              valueFrom: { secretKeyRef: { name: screeps-secrets, key: SCREEPS_TOKEN } }
+            - name: PG_URL
+              valueFrom: { secretKeyRef: { name: screeps-pg-app, key: uri } }
+            - name: PG_CA
+              value: /pg-ca/ca.crt
+          ports: [{ name: health, containerPort: 8080 }]
+          livenessProbe:
+            httpGet: { path: /healthz, port: health }
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: pg-ca, mountPath: /pg-ca, readOnly: true }
+      volumes:
+        - name: pg-ca
+          secret: { secretName: screeps-pg-ca, items: [{ key: ca.crt, path: ca.crt }] }

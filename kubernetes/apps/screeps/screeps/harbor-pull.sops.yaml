@@ -1,0 +1,25 @@
+# Pull-only Harbor robot (robot$screeps+cluster-pull) for the screeps project.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: harbor-pull
+  namespace: screeps
+type: kubernetes.io/dockerconfigjson
+stringData:
+  .dockerconfigjson: ENC[AES256_GCM,data:upWe4bXt9q1ejVG8GfN0VjkylVyo9mj9qg4Oiu2uMU/dawRb1+IZ6JEdaA0Oons/Dif01bI/IRPEJTGx42oOEIzrBuyITwmom8kr4HA22XY7bknHghUpu2CQji4LANjhfnSq9Xfxe98qy1RDenTeuQh7m6xLWxzVgU9LVlmZcG1Cawym0ZxtpJWybIX6YLcnrQcEwKE4PmkTOU3dUbgS1X6oayrzQr7Pmxef7qiDe3fpagp2b9d6XCBGnqaeWRbzm7ICY9f9ly2ywfFm1L0=,iv:pdMJp2cYA3FgxZWJMSBeHolvLPn+s/gbLwg/Rh6vIlw=,tag:XWq1dNZKDqBUsDbQPYEiiQ==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTeEs0cTFqZWJ3Mk8zdnAz
+        NCt4MmVPZDMvYko0Z25PdDlEYVNBcnRiTXhzCmJLNlhhN1UydTJiUFNRcTFQdFlr
+        b0FvZFhvWGkycEVEVDY5REdva00yQ3MKLS0tIGNTR2t4VkFodG5rUjBtakMxZ0p6
+        b2V5WmRkV1JhUWtkeXIxYWY2L3dHcWcKjSuSWbeWYM2i9Dk4FAmyu+kxNOvgWyOy
+        1hZYhd6lXMKOWBafVAzFpqjPUqdfGHLzk75XccQAiJJdyl3/skLy4w==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1cttxajn7lhmn2536rtxtdwtjr43t3y6v759xhdaj5hmdge02kp7s80004v
+  encrypted_regex: ^(data|stringData|githubSecret|bootstrapPassword)$
+  lastmodified: "2026-12-09T15:56:02Z"
+  mac: ENC[AES256_GCM,data:123kTppueT1SymGY2nU7JGk91IJzNKQvOzRdhhG/cmh4fGHtQXuhMOeUnmpRG4gVQfHI2AWyK4XdAk6FyGKhmw6Sx0umUAkLdCmLXUwKH6Z3t4n065GGxqxXelaZsSmObheSAqkVkalpiSx6tJqng14SL5izvJuwlw0Rh3fh/oE=,iv:7g3J1a4epqGVfcvBumF6QpaQgBPjnT0tJD+qAYocbbM=,tag:MlyrdMVgwPcNRKTocTTQDA==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
