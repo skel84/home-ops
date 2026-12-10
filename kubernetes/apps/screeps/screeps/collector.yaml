@@ -21,7 +21,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: collector
-          image: harbor.rbl.lol/screeps/collector:60f4558
+          image: harbor.rbl.lol/screeps/collector:9fbff8a
           env:
             - name: SCREEPS_TOKEN
               valueFrom: { secretKeyRef: { name: screeps-secrets, key: SCREEPS_TOKEN } }
@@ -29,6 +29,11 @@ spec:
               valueFrom: { secretKeyRef: { name: screeps-pg-app, key: uri } }
             - name: PG_CA
               value: /pg-ca/ca.crt
+            # Dead-man check on the Mac watcher (ops F5c): no watcher row in Postgres for 15 min -> #alerts.
+            - name: DISCORD_BOT_TOKEN
+              valueFrom: { secretKeyRef: { name: screeps-secrets, key: DISCORD_BOT_TOKEN } }
+            - name: DISCORD_ALERTS_CHANNEL
+              value: "1580230141433356409"  # #alerts in the vibeslop Discord
           ports: [{ name: health, containerPort: 8080 }]
           livenessProbe:
             httpGet: { path: /healthz, port: health }
