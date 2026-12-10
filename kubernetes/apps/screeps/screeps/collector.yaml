@@ -21,7 +21,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: collector
-          image: harbor.rbl.lol/screeps/collector:ebe56e1
+          image: harbor.rbl.lol/screeps/collector:60f4558
           env:
             - name: SCREEPS_TOKEN
               valueFrom: { secretKeyRef: { name: screeps-secrets, key: SCREEPS_TOKEN } }
