@@ -3,3 +3,7 @@
 # Harbor's database fsGroup policy lives in kubernetes/apps/harbor.
 admissionController:
   replicas: 1
+# Kyverno 1.20 no longer enforces legacy kyverno.io policies. The only ones
+# left are hand-made in apk-forge (inactive since Konflux/Tekton were removed).
+upgrade:
+  acknowledgeLegacyPoliciesNotEnforced: true
