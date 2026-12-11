@@ -1,0 +1,5 @@
+---
+# Official chart defaults (one replica per controller).
+# Harbor's database fsGroup policy lives in kubernetes/apps/harbor.
+admissionController:
+  replicas: 1
