@@ -1,17 +1,19 @@
+# Scaled down; restore setAdminPassword below when scaling back up
+# (its post-sync hook waits forever for a running SonarQube).
 replicaCount: 0
 community:
   enabled: true
 monitoringPasscodeSecretName: sonarqube-monitoring-passcode-secret
 monitoringPasscodeSecretKey: monitoringPasscode
-setAdminPassword:
-  passwordSecretName: sonarqube-admin-secret
-  resources:
-    requests:
-      cpu: 100m
-      memory: 128Mi
-    limits:
-      cpu: 100m
-      memory: 128Mi
+# setAdminPassword:
+#   passwordSecretName: sonarqube-admin-secret
+#   resources:
+#     requests:
+#       cpu: 100m
+#       memory: 128Mi
+#     limits:
+#       cpu: 100m
+#       memory: 128Mi
 jdbcOverwrite:
   enabled: true
   jdbcUrl: jdbc:postgresql://sonarqube-postgresql.observability.svc.cluster.local:5432/sonarqube
