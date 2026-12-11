@@ -7,29 +7,28 @@
 # creation, not on container restarts, so the pod crash-loops (2026-12-07 outage).
 # OnRootMismatch makes kubelet skip the recursive walk once the volume root already
 # carries the fsGroup, so the init container's `chmod -R 700` sticks.
-apiVersion: kyverno.io/v1
-kind: Policy
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedMutatingPolicy
 metadata:
   name: harbor-database-fsgroup-change-policy
 spec:
-  admission: true
-  background: false
-  rules:
-    - name: on-root-mismatch
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-              operations:
-                - CREATE
-              selector:
-                matchLabels:
-                  app: harbor
-                  component: database
-      skipBackgroundRequests: true
-      mutate:
-        patchStrategicMerge:
-          spec:
-            securityContext:
-              fsGroupChangePolicy: OnRootMismatch
+  # Mutate pods only; leave the chart's StatefulSet alone so Argo sees no drift.
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  matchConditions:
+    - name: harbor-database
+      expression: >-
+        object.metadata.?labels.?app.orValue("") == "harbor" &&
+        object.metadata.?labels.?component.orValue("") == "database"
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{spec: Object.spec{securityContext: Object.spec.securityContext{fsGroupChangePolicy: "OnRootMismatch"}}}
