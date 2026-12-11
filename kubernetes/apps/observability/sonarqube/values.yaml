@@ -1,3 +1,4 @@
+replicaCount: 0
 community:
   enabled: true
 monitoringPasscodeSecretName: sonarqube-monitoring-passcode-secret
