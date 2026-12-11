@@ -1,5 +1,6 @@
 controllers:
   plex:
+    replicas: 0
     initContainers:
       01-permissions:
         image:

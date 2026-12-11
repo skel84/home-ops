@@ -174,13 +174,6 @@
       versioningTemplate: "regex:^(?<patch>\\d+)$",
     },
     {
-      description: "Process Coroot image references",
-      customType: "regex",
-      managerFilePatterns: ["/(^|/)kubernetes/apps/observability/coroot/values\\.yaml$/"],
-      matchStrings: ["name: (?<depName>ghcr\\.io/\\S+?):(?<currentValue>\\S+)"],
-      datasourceTemplate: "docker",
-    },
-    {
       description: "Process annotated dependencies",
       customType: "regex",
       managerFilePatterns: [
