@@ -16,7 +16,7 @@ gitea:
       ROOT_URL: https://forgejo.rbl.lol
       SSH_DOMAIN: forgejo.rbl.lol
     webhook:
-      ALLOWED_HOST_LIST: external,pac.rbl.lol
+      ALLOWED_HOST_LIST: external
     service:
       DISABLE_REGISTRATION: true
       REQUIRE_SIGNIN_VIEW: true

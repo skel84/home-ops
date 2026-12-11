@@ -427,16 +427,6 @@ configMaps:
                 href: https://harbor.rbl.lol
                 namespace: harbor
                 app: harbor
-            - Kargo:
-                icon: mdi-truck-fast
-                href: https://kargo.rbl.lol
-                namespace: kargo
-                app: kargo
-            - Kubero:
-                icon: sh-kubero.svg
-                href: https://kubero.rbl.lol
-                namespace: kubero
-                app: kubero
             - KubeVirt Manager:
                 icon: kubernetes.svg
                 href: https://kubevirt-manager.rbl.lol
@@ -469,17 +459,6 @@ configMaps:
                 href: https://alertmanager.rbl.lol
                 namespace: observability
                 app: alertmanager
-            - Coroot:
-                icon: mdi-radar
-                href: https://coroot.rbl.lol
-                namespace: coroot
-                app: coroot
-                podSelector: app.kubernetes.io/component=coroot
-            - HyperDX:
-                icon: sh-hyperdx.svg
-                href: https://hyperdx.rbl.lol
-                namespace: observability
-                app: clickstack
             - Plausible:
                 icon: plausible.svg
                 href: https://plausible.rbl.lol

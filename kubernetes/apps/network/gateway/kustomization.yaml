@@ -6,7 +6,6 @@ resources:
   - https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
   - ./gateways.yaml
   - ./https-redirect.yaml
-  - ./livekit-route.yaml
   - ./external-routes.yaml
 patches:
   # Deleting these CRDs would delete every route in the cluster.
