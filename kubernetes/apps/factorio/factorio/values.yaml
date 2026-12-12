@@ -1,0 +1,140 @@
+controllers:
+  factorio:
+    # Longhorn RWO volume: the old pod must release it before the new one starts.
+    strategy: Recreate
+    pod:
+      # Factorio writes a final save on SIGTERM; give big maps time to finish it.
+      terminationGracePeriodSeconds: 120
+    initContainers:
+      # Render server-settings.json from the template, injecting the SOPS-managed game password.
+      # The entrypoint keeps an existing settings file, so this runs on every start.
+      settings:
+        image:
+          repository: factoriotools/factorio
+          tag: stable-2.1.25-rootless
+        command: ["/bin/bash", "-ec"]
+        args:
+          - |
+            mkdir -p /factorio/config
+            jq '.game_password = env.GAME_PASSWORD' /settings-template/server-settings.json \
+              > /factorio/config/server-settings.json.tmp
+            mv /factorio/config/server-settings.json.tmp /factorio/config/server-settings.json
+        envFrom:
+          - secretRef:
+              name: factorio-secret
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
+    containers:
+      app:
+        image:
+          repository: factoriotools/factorio
+          tag: stable-2.1.25-rootless
+        env:
+          TZ: Europe/Rome
+          # Vanilla only: disables space-age, quality, elevated-rails and recycler in mod-list.json.
+          DLC_SPACE_AGE: "false"
+          LOAD_LATEST_SAVE: "true"
+        probes:
+          # Same check the image uses for Docker HEALTHCHECK: `rcon /players count`.
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: ["/docker-healthcheck.sh"]
+              periodSeconds: 10
+              timeoutSeconds: 10
+              # First boot generates a map before the server listens.
+              failureThreshold: 60
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: ["/docker-healthcheck.sh"]
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 5
+          readiness:
+            enabled: false
+        securityContext:
+          allowPrivilegeEscalation: false
+          # The entrypoint rewrites /opt/factorio/config/config.ini at start.
+          readOnlyRootFilesystem: false
+          capabilities: { drop: ["ALL"] }
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            memory: 4Gi
+defaultPodOptions:
+  securityContext:
+    # The rootless image runs as 1000:1000.
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+service:
+  app:
+    controller: factorio
+    type: LoadBalancer
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: factorio.rbl.lol
+      lbipam.cilium.io/ips: 192.168.0.60
+    ports:
+      game:
+        port: 34197
+        protocol: UDP
+configMaps:
+  settings:
+    data:
+      # game_password is injected by the init container from factorio-secret.
+      server-settings.json: |
+        {
+          "name": "rbl factorio",
+          "description": "Home server",
+          "tags": ["vanilla"],
+          "max_players": 0,
+          "visibility": { "public": false, "lan": true },
+          "username": "",
+          "password": "",
+          "token": "",
+          "game_password": "",
+          "require_user_verification": true,
+          "max_upload_in_kilobytes_per_second": 0,
+          "max_upload_slots": 5,
+          "minimum_latency_in_ticks": 0,
+          "max_heartbeats_per_second": 60,
+          "ignore_player_limit_for_returning_players": false,
+          "allow_commands": "admins-only",
+          "autosave_interval": 10,
+          "autosave_slots": 5,
+          "afk_autokick_interval": 0,
+          "auto_pause": true,
+          "auto_pause_when_players_connect": false,
+          "only_admins_can_pause_the_game": true,
+          "autosave_only_on_server": true,
+          "non_blocking_saving": false
+        }
+persistence:
+  data:
+    enabled: true
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    storageClass: longhorn
+    globalMounts:
+      - path: /factorio
+  settings-template:
+    type: configMap
+    identifier: settings
+    advancedMounts:
+      factorio:
+        settings:
+          - path: /settings-template
+            readOnly: true
+global:
+  createDefaultServiceAccount: false
