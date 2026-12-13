@@ -6,3 +6,17 @@ resources:
   - https://github.com/kubevirt/containerized-data-importer/releases/download/v1.63.1/cdi-cr.yaml
 patchesStrategicMerge:
   - ./cdi-config-patch.yaml
+patches:
+  # Upstream still ships the old v1alpha1 version, but the live CRD only ever
+  # stored v1beta1, so cdi-operator strips v1alpha1 every 5 minutes and Argo
+  # puts it back. The test op fails the build loudly if upstream changes this.
+  - target:
+      group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: cdis.cdi.kubevirt.io
+    patch: |-
+      - op: test
+        path: /spec/versions/0/name
+        value: v1alpha1
+      - op: remove
+        path: /spec/versions/0
