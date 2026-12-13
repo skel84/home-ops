@@ -1,0 +1,114 @@
+controllers:
+  vikunja:
+    # One SQLite writer. Release the Longhorn volume before the next start.
+    strategy: Recreate
+    initContainers:
+      database:
+        image:
+          repository: docker.io/busybox
+          tag: 1.37.0
+        # A new empty claim must never silently become a second board.
+        command: ["/bin/sh", "-ec"]
+        args:
+          - |
+            until test -s /data/vikunja.db; do
+              echo "Waiting for a restored Vikunja database"
+              sleep 5
+            done
+        securityContext: &security
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+    containers:
+      app:
+        image:
+          repository: docker.io/vikunja/vikunja
+          tag: 2.8.0@sha256:35d937baf3b5d5803bed6b9e11d007448b7b536df9e4346dc35551e1072636c3
+        env:
+          VIKUNJA_SERVICE_PUBLICURL: https://vikunja.rbl.lol/
+          VIKUNJA_SERVICE_ROOTPATH: /data
+          VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+          VIKUNJA_SERVICE_ENABLELINKSHARING: "false"
+          VIKUNJA_SERVICE_ENABLECALDAV: "false"
+          VIKUNJA_SERVICE_ENABLEEMAILREMINDERS: "false"
+          VIKUNJA_SERVICE_TIMEZONE: Europe/Rome
+          VIKUNJA_SERVICE_MAXITEMSPERPAGE: "100"
+          VIKUNJA_DATABASE_TYPE: sqlite
+          VIKUNJA_DATABASE_PATH: /data/vikunja.db
+          VIKUNJA_FILES_BASEPATH: /data/files
+          VIKUNJA_CORS_ENABLE: "false"
+          VIKUNJA_LOG_HTTP: "off"
+          VIKUNJA_LOG_LEVEL: ERROR
+        envFrom:
+          - secretRef:
+              name: vikunja-secret
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/v1/info
+                port: &port 3456
+              periodSeconds: 5
+              timeoutSeconds: 3
+        securityContext: *security
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+service:
+  app:
+    controller: vikunja
+    ports:
+      http:
+        port: *port
+
+route:
+  app:
+    hostnames:
+      - vikunja.rbl.lol
+    parentRefs:
+      - name: internal
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: *port
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    annotations:
+      argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    storageClass: longhorn
+    globalMounts:
+      - path: /data
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+
+global:
+  createDefaultServiceAccount: false
