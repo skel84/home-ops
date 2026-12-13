@@ -69,7 +69,7 @@ spec:
     spec:
       containers:
       - name: storage
-        image: supabase/storage-api:v1.60.4@sha256:c8eb9858eafec891a97c27125470aaad54703c3f4eb4d55ca7f1bf6c6411febf
+        image: supabase/storage-api:v1.98.7@sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f
         imagePullPolicy: IfNotPresent
         env:
         - name: POSTGRES_PASSWORD

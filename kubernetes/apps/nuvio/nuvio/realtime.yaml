@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: realtime
-          image: supabase/realtime:v2.102.3@sha256:aa1c92c0cf326007563641730ec9da9c60478caa6853887775365fa2c097a471
+          image: supabase/realtime:v2.177.1@sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d
           imagePullPolicy: IfNotPresent
           env:
             - name: PORT
@@ -81,6 +81,11 @@ spec:
               value: -proto_dist inet_tcp
             - name: DNS_NODES
               value: "''"
+            # Single node, matching Supabase's self-hosted compose (v2.177).
+            - name: CLUSTER_STRATEGIES
+              value: ""
+            - name: GEN_RPC_SOCKET_IP
+              value: 127.0.0.1
             - name: RLIMIT_NOFILE
               value: "10000"
             - name: APP_NAME

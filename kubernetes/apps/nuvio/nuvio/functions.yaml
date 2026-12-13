@@ -51,7 +51,7 @@ spec:
               mountPath: /work
       containers:
         - name: functions
-          image: supabase/edge-runtime:v1.74.0@sha256:2781daf92394db91f7e94129cc3d04ec474ad16a8fe64b3fbeef6e7d557ab120
+          image: supabase/edge-runtime:v1.79.2@sha256:24e7dcf98a5da18ee8bbb2f7ed9de8852bdc482a276d07a4a28312fc12b91deb
           imagePullPolicy: IfNotPresent
           args:
             - start
