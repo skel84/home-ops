@@ -5,3 +5,9 @@
 image:
   repository: ghcr.io/plausible/community-edition
   tag: v3.2.2
+# No RELEASE_COOKIE was set, so the node used the cookie baked into the public
+# image and any pod could connect to its Erlang distribution port and run code.
+# A single node needs no distribution, so turn it off.
+extraEnv:
+  - name: RELEASE_DISTRIBUTION
+    value: none
