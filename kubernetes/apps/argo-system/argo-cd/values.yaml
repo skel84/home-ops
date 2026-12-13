@@ -3,7 +3,7 @@
 repoServer:
   initContainers:
     - name: gitops-tools
-      image: ajaykumar4/gitops-tools:2026.10.0
+      image: ajaykumar4/gitops-tools:2026.12.0
       imagePullPolicy: Always
       command:
         - sh
