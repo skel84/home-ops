@@ -1,10 +1,16 @@
+# 3.2.1+ removes /storybook (CVE-2026-8467, the RCE used to plant a miner in
+# 2026-12); 3.2.2 fixes GHSA-g297-gc38-5wjr. Chart 0.4.2 still ships 3.0.1.
+image:
+  tag: v3.2.2
 baseURL: https://plausible.rbl.lol
 # Must be exactly 32 bytes
-totpVaultKey: ENC[AES256_GCM,data:RelOWhQcXp51DH4i/RU0U1w5dyNcuRg26ewFvhAbqa6OsSCBVTgwK+Ff5gA=,iv:Rt+/KcjCsU/pOxvTFKY5vqRs9HtKmtKFlLmI8CnCSWM=,tag:S2N1ziu/Bwp+t7y5pRrUSA==,type:str]
-disableRegistration: false
+totpVaultKey: ENC[AES256_GCM,data:L85nxUcuxQJlBInIei1EJG5HYpHTbraLkU5c8jJxCsH2rFFcM39kdbU9oFE=,iv:fL/KAK3yDTGrEi1VipNVYPmyUXg3pqLs71RYDfzlA7w=,tag:nG70+VpWdtZQ7mpdZhZ/eA==,type:str]
+disableRegistration: true
 logFailedLoginAttempts: true
-databaseURL: ENC[AES256_GCM,data:A65fS+NuodTln1It53dgdHX5XzNq8U0n7TnB8BqnKTHCZ5iPmXBKPmmX2GzVuDHkORRmWwH9ACgFhw1xv2xFWOVFvw==,iv:6061yB/JQlN+rI6eWUdLLArPV2priXlSvHsfyYjkslQ=,tag:mebjG/HTTBzBn5Nj1j9ZfQ==,type:str]
-clickhouseDatabaseURL: ENC[AES256_GCM,data:qtZ9f0ZSb6VAQu7AG2SlWF2r84bSrhAYdT8t9QlXZ7lTyPQ8wyH79VbONuMA/+8H7sFeJGWm/wp6v6fseIdEix5SnkYYqHdt,iv:zjbHD+4EzFactDn592jNzlUfZJSPzqQqe4P9eOOpcG8=,tag:bxWtnB7bLOK+7WFyI4WqHA==,type:str]
+databaseURL: ENC[AES256_GCM,data:OOsSHjMms8EubihZ+G6T3iP0DCwlWUMgMc0Qh1eIPzaK2z9f4BgVOykeBfFA8g36lxZDYXj9xrIUeSyVPY/VyyUTpI9W2dVTieh3ouFDYNjc0oizGNzMyW0zmu++9j3YATI5ktUO5if8Df8=,iv:97wVshp9YSAA0G+p1MZIXYWS5FEVLsojtVQwlY6psfk=,tag:LJ8pht0OKRfeJX1Q2pqZ1w==,type:str]
+clickhouseDatabaseURL: ENC[AES256_GCM,data:grYPV96mE8b8kApzCWs0xp1mvpbt8bkkHmavB3yPfcB4dh2lCA4ZzINfEQyaupRM535uKHfLjERMNptIn5GTFnR2fV4n0fWONxvPM9OoG4PpZFsR4YvupkDUsJv+Ellr4x8KOuZ8cddSKcg+c25q9A==,iv:OP1ADXJ7jJ4Is/xZWcXEiyJywRmKIXKGfrrrTvCfSdw=,tag:iLZYvSaRqIWyET7LSwWnIw==,type:str]
+# Pinned so it does not change on every Helm render (the chart default is random).
+secretKeyBase: ENC[AES256_GCM,data:TYbHd8vcJBvuL0f2MW9I682pm2ceIVqonsv4/rA+66j/7CvXbNVBimpjAOBInVPyOvWX5KpQCSlA3Mx4AR6G+A==,iv:4qwPWqdryJrcuAchFuVo4CAvwlR7SdmXJM2+9N3WfAU=,tag:H9BKc46c4PUF3waR/FX1WQ==,type:str]
 secret:
   create: true
 # Served by the external Gateway (network/gateway/external-routes.yaml).
@@ -12,6 +18,9 @@ ingress:
   enabled: false
 postgresql:
   enabled: true
+  auth:
+    password: ENC[AES256_GCM,data:MvCnyYvGG691aWo2Gb+8+s5SpSkv/LU9ExURofZNWVfKELVYFeYH2p3AwNmLhikt,iv:9OWznJEz2paTTBJvnKT+p+23iac+2M/5h/LEe103/mY=,tag:to4RbaB+Cc6MlOON1DVBLg==,type:str]
+    postgresPassword: ENC[AES256_GCM,data:ijkitsg87rKPfcsnvUnZylMeRh5fCIwHRIZDQnFPAQOdX2kc8o4T5zWiKTQhuok+,iv:j45L/HyxamccGDP+T2mjR6eHWMOlSwBV1nKmfpe/R5w=,tag:MyFhO9eYrvVdfcP4n+BZQQ==,type:str]
   primary:
     persistence:
       enabled: true
@@ -19,6 +28,21 @@ postgresql:
       size: 10Gi
 clickhouse:
   enabled: true
+  auth:
+    password: ENC[AES256_GCM,data:6GmLdD/MBm182XNMkq2gM0wANltnm7vjkTWQocjBEmn4STgL+hmkKlcxncoLB77s,iv:F0N4F+WMH03sYbE1v8k/VSvVucUJDukMWU4MFvAoVD4=,tag:QWMudt58sQBI+eiax7/LOg==,type:str]
+  # From plausible/community-edition clickhouse/logs.xml: without it the system
+  # log tables filled the 10Gi volume (2026-12).
+  extraOverrides: |
+    <clickhouse>
+      <logger><level>warning</level></logger>
+      <metric_log remove="remove"/>
+      <asynchronous_metric_log remove="remove"/>
+      <query_thread_log remove="remove"/>
+      <text_log remove="remove"/>
+      <trace_log remove="remove"/>
+      <session_log remove="remove"/>
+      <part_log remove="remove"/>
+    </clickhouse>
   resources:
     requests:
       cpu: 2
@@ -32,17 +56,17 @@ clickhouse:
     size: 10Gi
 sops:
   age:
-    - recipient: age1cttxajn7lhmn2536rtxtdwtjr43t3y6v759xhdaj5hmdge02kp7s80004v
-      enc: |
+    - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBOTXhkRk5WSTVyZFBpalU3
-        cG1OMGZ1dlcyOTFEOE52TVloRWZtUUhhS1ZvCnVMRlM3ckZ2ZlR5S1ExQkZ1bEUx
-        WDc4VGV1QzZMai9JWm9wNzZrQ09mNHcKLS0tIDFWaGhOYlhhbnNha1BjUlVDMlJF
-        d2huMlNybCtNc2FvbjB5cGEvTGEyTFkKFjYQF2r2cQxiUbhxkPxojUuuNj6qb/AS
-        kwNJuGyuzeox5o99EP+Y8o+5rLki4LUXI63ngAs9nxTWhWoPddPH1A==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBycTJaODhIOW14U3VSVk5Q
+        UlVqMFdoV3FqczFoWTRhMjBsLy84c1B6R3lnCk1tNk1UQnE3eFBnUCt5QkRpTnho
+        bzlFT29wZDJKUTMvWGVxdzg2UGxPcVEKLS0tIG9Ia3N0UTZqSklVS3BRWlJySVhU
+        V1o2THkyWkZyOVgzUUdjNE1qV0ZDQ0kKJ0LJuQ1iuPV2nBpcxsuDZ6ypACo9by5I
+        LctRlUOjRj4dSVSQB9WNqTlGv1XBVo5mWZaqTMoFsEqrgBw+N8YqdQ==
         -----END AGE ENCRYPTED FILE-----
-  lastmodified: "2026-03-15T21:41:12Z"
-  mac: ENC[AES256_GCM,data:hpPynIz6iS2pRmWV7BJ3I0y9aKh68ZzrdAdHcrkiLrLUBjv2wkARBVGPM8fLTktmlJIdwXvTEHFqKSP1r2yP6IzxW8sRaFsrISuZWN17w0vbTuIJ9/rkMBvYoR27hWExbJbvcqtlEaMfHHEDOjbdf9u0+haUZBXrAtYGhVgIsoo=,iv:8yM3iXvml9os3Qr2vWt3a6UTleSj2HS45ZX6QDXPtV0=,tag:sYSsPZR78c/FpOOXzrYGDg==,type:str]
-  encrypted_regex: ^(totpVaultKey|databaseURL|clickhouseDatabaseURL)$
+      recipient: age1cttxajn7lhmn2536rtxtdwtjr43t3y6v759xhdaj5hmdge02kp7s80004v
+  encrypted_regex: ^(totpVaultKey|databaseURL|clickhouseDatabaseURL|secretKeyBase|password|postgresPassword)$
+  lastmodified: "2026-12-13T07:58:16Z"
+  mac: ENC[AES256_GCM,data:w0dZ9vCD2NM9g05OBGalNl05ybArUk6Mt5m5LPdd/L2ZT8YkiHPT7EDwA8RlVV1fmgQtr2Ud6OuPqT/YNIvjYY2c1YMAY965ZCgAYbx9+ec0OD4YYKq/JKr8yRCtcJllSP7XrZize4XDKYWPsPBhWsMo5k9knntV5edkKluuSFU=,iv:oKq0vdFdyjU5PKNe6Sjsiarh1dUo5yjcXpeTHwkXZ7M=,tag:hrRLAUL6zsBoVEzFQ4rK1g==,type:str]
   mac_only_encrypted: true
-  version: 3.12.1
+  version: 3.13.3

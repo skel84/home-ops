@@ -1,0 +1,44 @@
+---
+# Plausible is public. Limit what a compromised app pod can reach: its own
+# databases, DNS and outbound HTTPS (IP geolocation DB, favicons). The 2026-12
+# miner talked to its pool over port 80.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: plausible-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: plausible
+      app.kubernetes.io/name: plausible-analytics
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: plausible
+            app.kubernetes.io/name: postgresql
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: plausible
+            app.kubernetes.io/name: clickhouse
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
