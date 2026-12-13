@@ -18,7 +18,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/viren070/aiostreams
-          tag: v2.38.1@sha256:1b90bc2fda70f365dff2ce98fc311a24708cca9841efe09aefe309cd4da1fb2c
+          tag: v2.39.1@sha256:2ffa22fa1af4d259e5ee0c451afa48e7bfe7695d46ec73dfcfdc2bcac3b0371b
           pullPolicy: IfNotPresent
         env:
           TZ: Europe/Rome
