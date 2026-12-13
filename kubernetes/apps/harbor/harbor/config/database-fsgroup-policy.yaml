@@ -11,6 +11,11 @@ apiVersion: policies.kyverno.io/v1
 kind: NamespacedMutatingPolicy
 metadata:
   name: harbor-database-fsgroup-change-policy
+  annotations:
+    # shareProcessNamespace makes the pause container PID 1. Without it postgres
+    # is PID 1, adopts psql orphans left by timed-out exec probes, and treats
+    # their SIGPIPE exit (141) as a backend crash: ~16 restarts a day.
+    policies.kyverno.io/description: Harbor database pod tweaks (fsGroupChangePolicy, shareProcessNamespace).
 spec:
   # Mutate pods only; leave the chart's StatefulSet alone so Argo sees no drift.
   autogen:
@@ -31,4 +36,4 @@ spec:
     - patchType: ApplyConfiguration
       applyConfiguration:
         expression: >-
-          Object{spec: Object.spec{securityContext: Object.spec.securityContext{fsGroupChangePolicy: "OnRootMismatch"}}}
+          Object{spec: Object.spec{shareProcessNamespace: true, securityContext: Object.spec.securityContext{fsGroupChangePolicy: "OnRootMismatch"}}}
