@@ -14,6 +14,8 @@ controllers:
         resources:
           requests:
             cpu: 10m
+            # Without a memory request the 2Gi limit is also reserved; it uses ~20Mi.
+            memory: 256Mi
           limits:
             memory: 2Gi
 
