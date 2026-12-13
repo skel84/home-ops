@@ -4,7 +4,7 @@ controllers:
       app:
         image:
           repository: docker.io/bitxeno/atvloadly
-          tag: v0.8.4
+          tag: v0.8.9
         env:
           TZ: Europe/Rome
           # Talos has no host avahi-daemon for mDNS discovery, so the Apple TV
