@@ -25,6 +25,10 @@ metadata:
     app.kubernetes.io/part-of: nuvio
 spec:
   replicas: 1
+  # The data PVC is RWO: a rolling update wedges when the new pod lands on
+  # another node while the old one still holds the volume.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: aiometadata
