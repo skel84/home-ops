@@ -31,7 +31,8 @@ controller:
       additionalLabels:
         release: kube-prometheus-stack
 dex:
-  replicas: 2
+  # Chart 10.20 requires persistent Dex storage above 1 replica; only 1 ever ran.
+  replicas: 1
   metrics:
     enabled: true
     serviceMonitor:
