@@ -1,2 +1,12 @@
 crds:
   install: true
+
+# Default leases (15s/10s) are lost whenever etcd stalls on the QLC disks,
+# which restarted the operator ~23 times. Read by the operator's main.go.
+env:
+  - name: KEDA_OPERATOR_LEADER_ELECTION_LEASE_DURATION
+    value: 60s
+  - name: KEDA_OPERATOR_LEADER_ELECTION_RENEW_DEADLINE
+    value: 40s
+  - name: KEDA_OPERATOR_LEADER_ELECTION_RETRY_PERIOD
+    value: 10s

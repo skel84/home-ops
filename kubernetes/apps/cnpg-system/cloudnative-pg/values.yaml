@@ -4,3 +4,9 @@ crds:
 
 monitoring:
   podMonitorEnabled: true
+
+# Default leases (15s/10s) are lost whenever etcd stalls on the QLC disks.
+# Flags take seconds (internal/cmd/manager/controller/cmd.go).
+additionalArgs:
+  - --leader-lease-duration=60
+  - --leader-renew-deadline=40
