@@ -36,6 +36,9 @@ spec:
         - ports:
             - port: "8123"
               protocol: TCP
+            # native protocol, used by the chart's wait-for-clickhouse init container
+            - port: "9000"
+              protocol: TCP
     - toEntities:
         - world
       toPorts:
