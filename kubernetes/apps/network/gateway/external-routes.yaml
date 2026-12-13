@@ -154,43 +154,6 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: plex
-  namespace: media
-spec:
-  parentRefs:
-  - group: gateway.networking.k8s.io
-    kind: Gateway
-    name: external
-    namespace: network
-    sectionName: https
-  hostnames:
-  - plex.rbl.lol
-  rules:
-  - filters:
-    - type: RequestRedirect
-      requestRedirect:
-        path:
-          type: ReplaceFullPath
-          replaceFullPath: /web
-        statusCode: 302
-    matches:
-    - path:
-        type: Exact
-        value: /
-  - backendRefs:
-    - group: ''
-      kind: Service
-      name: plex
-      port: 32400
-      weight: 1
-    matches:
-    - path:
-        type: PathPrefix
-        value: /
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
   name: plausible
   namespace: observability
 spec:
