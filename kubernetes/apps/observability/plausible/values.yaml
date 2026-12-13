@@ -1,0 +1,7 @@
+---
+# Non-secret values, kept out of values.sops.yaml so Renovate can track them.
+# 3.0.0-rc.0..3.2.0 have an unauthenticated /storybook RCE (CVE-2026-8467,
+# exploited here 2026-12); 3.2.2 fixes GHSA-g297-gc38-5wjr. Chart 0.4.2 still ships 3.0.1.
+image:
+  repository: ghcr.io/plausible/community-edition
+  tag: v3.2.2

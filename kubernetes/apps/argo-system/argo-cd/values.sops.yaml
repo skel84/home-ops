@@ -126,21 +126,6 @@ repoServer:
       subPath: ksops
     - mountPath: /helm-secrets-private-keys/
       name: helm-secrets-private-keys
-  initContainers:
-    - name: gitops-tools
-      image: ajaykumar4/gitops-tools:2026.10.0
-      imagePullPolicy: Always
-      command:
-        - sh
-        - -ec
-      args:
-        - |
-          mkdir -p /custom-tools/
-          cp -rf /gitops-tools/* /custom-tools
-          chmod +x /custom-tools/*
-      volumeMounts:
-        - mountPath: /custom-tools
-          name: custom-tools
 sops:
   kms: []
   gcp_kms: []
