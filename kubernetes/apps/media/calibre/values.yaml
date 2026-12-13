@@ -7,7 +7,7 @@ controllers:
       app:
         image:
           repository: lscr.io/linuxserver/calibre
-          tag: latest@sha256:5b5c0cba9fa70d65b5d92da73b8d486d4acf0d03ea648062586c4e3789700d89
+          tag: latest@sha256:c70c417326a95bd2c72454c1c50448887af416b45ecc97145a4d7731b7b22612
           pullPolicy: IfNotPresent
         env:
           PUID: 999
