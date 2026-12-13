@@ -1,7 +1,3 @@
-# 3.2.1+ removes /storybook (CVE-2026-8467, the RCE used to plant a miner in
-# 2026-12); 3.2.2 fixes GHSA-g297-gc38-5wjr. Chart 0.4.2 still ships 3.0.1.
-image:
-  tag: v3.2.2
 baseURL: https://plausible.rbl.lol
 # Must be exactly 32 bytes
 totpVaultKey: ENC[AES256_GCM,data:L85nxUcuxQJlBInIei1EJG5HYpHTbraLkU5c8jJxCsH2rFFcM39kdbU9oFE=,iv:fL/KAK3yDTGrEi1VipNVYPmyUXg3pqLs71RYDfzlA7w=,tag:nG70+VpWdtZQ7mpdZhZ/eA==,type:str]

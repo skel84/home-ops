@@ -19,6 +19,7 @@ spec:
       helm:
         releaseName: plausible
         valueFiles:
+          - $repo/kubernetes/apps/observability/plausible/values.yaml
           - $repo/kubernetes/apps/observability/plausible/values.sops.yaml
   destination:
     name: in-cluster

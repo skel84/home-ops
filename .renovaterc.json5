@@ -15,6 +15,12 @@
     "prIgnoreNotification",
   ],
   schedule: ["every weekend"],
+  // config:recommended caps open PRs at 10; ten stale PRs held back 55 updates
+  // (security fixes for public apps among them). Keep the hourly cap low:
+  // image pulls stall etcd on this hardware, so updates should land spaced out.
+  prConcurrentLimit: 30,
+  prHourlyLimit: 2,
+  // SOPS files are skipped, so keep image pins in plain values.yaml next to them.
   ignorePaths: ["**/*.sops.*"],
   argocd: {
     managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/"],
