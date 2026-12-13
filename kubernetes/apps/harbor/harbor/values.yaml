@@ -63,3 +63,13 @@ metrics:
   enabled: true
   serviceMonitor:
     enabled: true
+database:
+  internal:
+    # The chart's 1 s timeouts fail under etcd/IO stalls on this hardware; a
+    # timed-out probe used to orphan psql and crash postgres (see the Kyverno
+    # policy in config/).
+    livenessProbe:
+      timeoutSeconds: 10
+      failureThreshold: 6
+    readinessProbe:
+      timeoutSeconds: 5
