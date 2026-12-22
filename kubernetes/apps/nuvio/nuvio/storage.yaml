@@ -159,7 +159,7 @@ spec:
         - name: storage-data
           mountPath: /var/lib/storage
       - name: imgproxy
-        image: darthsim/imgproxy:v3.30.1@sha256:3b709e4a0e5e8e0e959b556b7031229202b4b8e7e7d955c517ea7abed68ee34d
+        image: darthsim/imgproxy:v3.31.4@sha256:73c5dda13199745b0d2d00e4149d4a589c5b2e205dbf335ca05eca8276b54712
         imagePullPolicy: IfNotPresent
         env:
         - name: IMGPROXY_BIND
