@@ -6,7 +6,7 @@ controllers:
       database:
         image:
           repository: docker.io/busybox
-          tag: 1.37.0
+          tag: 1.38.0
         # A new empty claim must never silently become a second board.
         command: ["/bin/sh", "-ec"]
         args:
