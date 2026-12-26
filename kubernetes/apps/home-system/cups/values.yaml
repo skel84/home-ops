@@ -4,7 +4,7 @@ controllers:
       app:
         image:
           repository: docker.io/anujdatar/cups
-          tag: 26.11.01
+          tag: 26.12.01
         env:
           TZ: Europe/Rome
         # The Canon MG6100 only speaks LPD and BJNP, so CUPS drives it with
