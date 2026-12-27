@@ -6,7 +6,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/home-assistant/home-assistant
-          tag: 2026.11
+          tag: 2026.12
         # The image sets UV_SYSTEM_PYTHON, which makes HA install integration
         # requirements into /usr/local (not writable as uid 1000). Unset it
         # so HA uses the user site below; env execs /init, which stays PID 1.
