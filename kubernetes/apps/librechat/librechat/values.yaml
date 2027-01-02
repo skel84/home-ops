@@ -15,6 +15,15 @@ librechat:
     ALLOW_EMAIL_LOGIN: "true"
     # Redis is disabled; assert that scheduler workers run in only this one process.
     SCHEDULES_SINGLE_PROCESS: "true"
+    LIBRECHAT_CODE_BASEURL: "http://codeapi-api.codeapi.svc.cluster.local:3112/v1"
+    CODEAPI_AUTH_PROVIDER: "librechat-jwt"
+    CODEAPI_JWT_ALGORITHM: "EdDSA"
+    CODEAPI_JWT_KID: "lc-codeapi-2026-05"
+    CODEAPI_JWT_ISSUER: "librechat"
+    CODEAPI_JWT_AUDIENCE: "codeapi"
+    CODEAPI_JWT_TTL_SECONDS: "300"
+    CODEAPI_JWT_MINT_CACHE_SECONDS: "30"
+    CODEAPI_JWT_SINGLE_TENANT_ID: "legacy"
   configYamlContent: |
     version: 1.3.21
     endpoints:
