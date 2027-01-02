@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: auth
-          image: supabase/gotrue:v2.199.0@sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f
+          image: supabase/gotrue:v2.201.0@sha256:49df576762d43ec091612436171f39c22afc7f890252405f040541fbeaa3de0b
           imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_PASSWORD
