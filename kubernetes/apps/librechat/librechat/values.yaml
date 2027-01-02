@@ -13,6 +13,10 @@ librechat:
     # Internal bootstrap only. Disable after creating the first admin account.
     ALLOW_REGISTRATION: "true"
     ALLOW_EMAIL_LOGIN: "true"
+    # Redis is disabled; assert that scheduler workers run in only this one process.
+    SCHEDULES_SINGLE_PROCESS: "true"
+  configYamlContent: |
+    version: 1.3.21
   # The upload PVC is managed in config/pvc.yaml so Argo CD cannot prune it.
   imageVolume:
     enabled: false

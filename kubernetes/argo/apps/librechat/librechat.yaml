@@ -24,7 +24,9 @@ spec:
     name: in-cluster
     namespace: librechat
   syncPolicy:
-    # Enable automated sync after the initial diff and bootstrap are verified.
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
