@@ -57,7 +57,7 @@ controllers:
       app:
         image:
           repository: slskd/slskd
-          tag: 0.25.1
+          tag: 0.26.2
         env:
           TZ: Europe/Rome
           SLSKD_HTTP_PORT: &slskdPort 5030
