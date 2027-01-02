@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: realtime
-          image: supabase/realtime:v2.177.1@sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d
+          image: supabase/realtime:v2.198.0@sha256:acead10094a7c0915f493a3e16e117faf0b4c9b2ee533e1cfd911c7475a65cdc
           imagePullPolicy: IfNotPresent
           env:
             - name: PORT
