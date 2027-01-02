@@ -1,0 +1,177 @@
+---
+fullnameOverride: codeapi
+
+global:
+  automountServiceAccountToken: false
+  storageClass: longhorn
+
+hardenedSandboxMode: true
+executionProfile: default
+
+executionManifest:
+  # Public verifier only; the private key is in values.sops.yaml.
+  publicKey: "MCowBQYDK2VwAyEAlRocSjGmaHhE5vcthjrNtVQ35KrT3LjUQG9a5ktweak="
+  ttlSeconds: 300
+
+api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: ghcr.io/librechat-ai/code-interpreter-api
+    tag: sha-1ef292a7fb06bee7a7dffe925f489df5661024e1
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3112
+  ingress:
+    enabled: false
+  autoscaling:
+    enabled: false
+  extraEnv:
+    - name: LOCAL_MODE
+      value: "false"
+    - name: CODEAPI_AUTH_PROVIDER
+      value: librechat-jwt
+    - name: CODEAPI_JWT_PUBLIC_KEY
+      value: |
+        -----BEGIN PUBLIC KEY-----
+        MCowBQYDK2VwAyEANalWnZ8HJVIjhZsZ2aky9WtB/x9Xvdh7f2sy1tCPuGA=
+        -----END PUBLIC KEY-----
+    - name: CODEAPI_JWT_KID
+      value: lc-codeapi-2026-05
+    - name: CODEAPI_JWT_ISSUER
+      value: librechat
+    - name: CODEAPI_JWT_AUDIENCE
+      value: codeapi
+    - name: CODEAPI_JWT_ALLOWED_ALGS
+      value: EdDSA
+    - name: CODEAPI_JWT_SINGLE_TENANT_ID
+      value: legacy
+
+workerSandbox:
+  enabled: true
+  replicaCount: 1
+  workerImage:
+    repository: ghcr.io/librechat-ai/code-interpreter-worker
+    tag: sha-1ef292a7fb06bee7a7dffe925f489df5661024e1
+    pullPolicy: IfNotPresent
+  sandboxImage:
+    repository: ghcr.io/librechat-ai/code-interpreter-sandbox-runner
+    tag: sha-1ef292a7fb06bee7a7dffe925f489df5661024e1
+    pullPolicy: IfNotPresent
+  kvmEnabled: true
+  kvmDevicePlugin:
+    enabled: true
+    resourceName: devices.kubevirt.io/kvm
+  seccomp:
+    enabled: false
+  launcher:
+    vcpus: 1
+    ramMib: 1024
+    logLevel: 3
+    filterVsockEnotconn: true
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  serviceWorker:
+    replicaCount: 1
+  sandboxRunner:
+    replicaCount: 1
+    gracefulDrain:
+      enabled: true
+      minDelaySeconds: 5
+      timeoutSeconds: 45
+      retryAfterSeconds: 1
+      terminationGracePeriodSeconds: 60
+    autoscaling:
+      enabled: false
+  config:
+    pythonConcurrency: 1
+    otherConcurrency: 2
+    jobWindow: 1000
+    jobTimeout: 25000
+  sandbox:
+    maxConcurrentJobs: 2
+    disableNetworking: true
+  packages:
+    source: image
+
+fileServer:
+  image:
+    repository: ghcr.io/librechat-ai/code-interpreter-file-server
+    tag: sha-1ef292a7fb06bee7a7dffe925f489df5661024e1
+    pullPolicy: IfNotPresent
+
+toolCallServer:
+  image:
+    repository: ghcr.io/librechat-ai/code-interpreter-tool-call-server
+    tag: sha-1ef292a7fb06bee7a7dffe925f489df5661024e1
+    pullPolicy: IfNotPresent
+
+egressGateway:
+  enabled: true
+  image:
+    repository: ghcr.io/librechat-ai/code-interpreter-egress-gateway
+    tag: sha-1ef292a7fb06bee7a7dffe925f489df5661024e1
+    pullPolicy: IfNotPresent
+
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: true
+    # password is in values.sops.yaml
+  image:
+    registry: registry-1.docker.io
+    repository: bitnami/redis
+    tag: latest
+    digest: sha256:6adeb927e29a7d9dec7a11c42d1364b5cd45371dbd5a6bbc8a98ae55787f64b0
+  master:
+    persistence:
+      enabled: true
+      storageClass: longhorn
+      size: 1Gi
+      annotations:
+        argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  metrics:
+    enabled: false
+
+minio:
+  enabled: true
+  mode: standalone
+  auth:
+    rootUser: codeapi
+    # rootPassword is in values.sops.yaml
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/minio
+    tag: 2025.7.23-debian-12-r3
+    digest: sha256:953d489a81cc4de7975f90e07202189c4325da39b0b92470b6a13c7ea99e36cd
+  clientImage:
+    registry: docker.io
+    repository: bitnamilegacy/minio-client
+    tag: 2025.7.21-debian-12-r2
+    digest: sha256:7a6b4b93998903f1673d2bd2140ac26b807c4224627b743778c5a8f70db561f1
+  console:
+    enabled: false
+  persistence:
+    enabled: true
+    storageClass: longhorn
+    size: 10Gi
+    annotations:
+      argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  defaultBuckets: codeapi-files
+  metrics:
+    enabled: false
+
+metrics:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+  toolCallServer:
+    allowExternalEgress: false

@@ -1,0 +1,22 @@
+apiVersion: v2
+appVersion: 2.0.0
+dependencies:
+- condition: redis.enabled
+  name: redis
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 24.1.0
+- condition: minio.enabled
+  name: minio
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 17.0.21
+description: A Helm chart for Code Interpreter API - scalable code execution service
+keywords:
+- code-execution
+- sandbox
+- api
+maintainers:
+- name: danny-avila
+  url: https://github.com/danny-avila
+name: codeapi
+type: application
+version: 0.3.3

@@ -1,0 +1,30 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: codeapi
+  namespace: argo-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: kubernetes
+  sources:
+    - repoURL: "https://github.com/skel84/home-ops.git"
+      targetRevision: main
+      ref: repo
+    - repoURL: "https://github.com/skel84/home-ops.git"
+      targetRevision: main
+      path: vendor/codeapi-0.3.3
+      helm:
+        releaseName: codeapi
+        valueFiles:
+          - $repo/kubernetes/apps/codeapi/codeapi/values.yaml
+          - $repo/kubernetes/apps/codeapi/codeapi/values.sops.yaml
+  destination:
+    name: in-cluster
+    namespace: codeapi
+  syncPolicy:
+    # Enable automated sync after the initial diff and deployment are verified.
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

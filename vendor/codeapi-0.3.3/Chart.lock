@@ -1,0 +1,9 @@
+dependencies:
+- name: redis
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 24.1.0
+- name: minio
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 17.0.21
+digest: sha256:28e9047a554d7763005326d9feb46f096259d1f21244d5c866b2288e7cc300c5
+generated: "2026-12-31T22:29:06.334907848Z"

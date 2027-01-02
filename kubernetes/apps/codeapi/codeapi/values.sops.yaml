@@ -1,0 +1,28 @@
+internalServiceAuth:
+  token: ENC[AES256_GCM,data:UC2haQdG2S2efAyG9TIeotNuMMoN8dPD5bvACLfJEIol5AeyNq76J1Ycar/WH0WIq5Bbm8YbwHdqzE29xDJkFQ==,iv:joQI9+hpevo6pKuqIBdf4eqL0jWNpmf43EbQ720CF98=,tag:rKUGD6f11S4gfE+/8t38Cg==,type:str]
+egressGrant:
+  secret: ENC[AES256_GCM,data:Rlobc0tqUpwK0Opco8d/vXGEADpSpv+RohzxsomixOKCS8NKgp3+zCpfigQsLUUdrtBUwq77Srxo7FevsDAQIg==,iv:+7ci9EAni+fhAGscEuTPrcIa1mwdnVbFXLw4y0LVidw=,tag:H8yHxatwGp1R33Ncif5rqw==,type:str]
+executionManifest:
+  privateKey: ENC[AES256_GCM,data:oqzHGELVGgBgupOnFKJk2OtPEByrq0bI6x16S5Jnxq8WZHRb3J2PemkKq/k6ZmcB2b3BcNtJaXz27t19AHrcnw==,iv:YVdboOTa0rQyfIZps4D0l9ZGlG6VAvJEK7ln8RX/o1o=,tag:I3cb1ws8iIyM7mh6piEAJQ==,type:str]
+redis:
+  auth:
+    password: ENC[AES256_GCM,data:2IZyCVZ3GkW4vG/ooWcdfDmlOfEVcBzn94P46Tpv0UIsGEGzZLx2wA3asOXnLzh7Yw0ZlAen0Kus1ayJi/OmqQ==,iv:52x0fQcCwpCriDnyRGtuJahnMgNFcQdZYVItgD8Y5ro=,tag:a1mZfzZtnDeoAUPqoWxHyg==,type:str]
+minio:
+  auth:
+    rootPassword: ENC[AES256_GCM,data:QsHORNVZxG5+qIwMnk8VlGLbdW648AY0dQuiwpCGO6H3HrmAgupIWf3l0JhqWBvwBGEf8DgCxDHk1DvZy45ajg==,iv:O7NDcfrgTXwB7tlNzfhjKfpFNIDO/aJPUAEC/CByVUc=,tag:2mikY+q4/sviGjwGHt/0Iw==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA2T29wcllGOU5HZ2F3YmNm
+        MXRnMjNlQ01FQTdnaVpOUStlYWdnL1pZY0RZCmF5dlkybnNpcFg0VXVvNk9UUG5U
+        cVN1d0xKd3VtM2xkOXl1QmxteTMxZEkKLS0tIDZsRFN6ejVhc0YrcnpPVUhVUVY0
+        Q3J6WmJ4QnJoeDVybTJkNnpZeVQzMjQKioqHReKXRo9XGx5tdzMqzG9O747+wvYr
+        ID8uWyYqO5XAVysx5U8wnE0hIki6yC6eTEH9ocXA/yGqND9d/vpvfw==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1cttxajn7lhmn2536rtxtdwtjr43t3y6v759xhdaj5hmdge02kp7s80004v
+  encrypted_regex: .*
+  lastmodified: "2027-01-02T16:02:18Z"
+  mac: ENC[AES256_GCM,data:idm/LY/ZEBrM2qqoSiexy3r2DcDVFCT9VaB5Fx8HymaLrONvrWwoDEk9yhSVyE4mNZla+6B7hmMCuGMa3WJuObCXpzsoaD1iHU25tBxa5wMFRmLnzz6lbtg+xBT7VLCV2qwPBS4f+SrTdCiYMU7eb/ZmM+cZzjpmE6RFFols+3I=,iv:VFAxPwe5Xk9TXgncd8Q2MwAg3SlnPdC9maaofJd0ONI=,tag:2NRKJ9NpFBVQ+Ao/0/KsIg==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
