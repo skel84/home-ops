@@ -81,8 +81,10 @@ workerSandbox:
     replicaCount: 1
   sandboxRunner:
     replicaCount: 1
+    # Drain variables and their generated key exceed the usable libkrun guest
+    # command-line budget with the full chart environment, preventing guest boot.
     gracefulDrain:
-      enabled: true
+      enabled: false
       minDelaySeconds: 5
       timeoutSeconds: 45
       retryAfterSeconds: 1

@@ -24,7 +24,9 @@ spec:
     name: in-cluster
     namespace: codeapi
   syncPolicy:
-    # Enable automated sync after the initial diff and deployment are verified.
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
