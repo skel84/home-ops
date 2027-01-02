@@ -6,7 +6,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/gethomepage/homepage
-          tag: v2.8.0
+          tag: v2.11.1
         # A list keeps MY_POD_IP defined before it is referenced.
         env:
           - name: MY_POD_IP
