@@ -23,12 +23,29 @@ librechat:
           apiKey: "${MISTRAL_API_KEY}"
           baseURL: "https://api.mistral.ai/v1"
           models:
-            default: ["mistral-small-latest", "mistral-large-latest"]
+            default: ["mistral-5-flash", "mistral-large-latest"]
             fetch: true
           titleConvo: true
-          titleModel: "mistral-small-latest"
+          titleModel: "mistral-5-flash"
           modelDisplayLabel: "Mistral"
           dropParams: ["user", "frequency_penalty", "presence_penalty"]
+    interface:
+      modelSelect: true
+      endpointsMenu: true
+    modelSpecs:
+      prioritize: false
+      list:
+        - name: "mistral-5-flash"
+          label: "Mistral 5 Flash"
+          default: true
+          preset:
+            endpoint: "Mistral"
+            model: "mistral-5-flash"
+        - name: "mistral-large"
+          label: "Mistral Large"
+          preset:
+            endpoint: "Mistral"
+            model: "mistral-large-latest"
     fileConfig:
       endpoints:
         Mistral:
