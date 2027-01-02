@@ -1,0 +1,83 @@
+---
+replicaCount: 1
+
+global:
+  librechat:
+    existingSecretName: librechat-credentials-env
+
+librechat:
+  configEnv:
+    TRUST_PROXY: "1"
+    DOMAIN_CLIENT: "https://librechat.rbl.lol"
+    DOMAIN_SERVER: "https://librechat.rbl.lol"
+    # Internal bootstrap only. Disable after creating the first admin account.
+    ALLOW_REGISTRATION: "true"
+    ALLOW_EMAIL_LOGIN: "true"
+  # The upload PVC is managed in config/pvc.yaml so Argo CD cannot prune it.
+  imageVolume:
+    enabled: false
+
+serviceAccount:
+  create: true
+  automount: false
+
+service:
+  type: ClusterIP
+  port: 3080
+  targetPort: 3080
+  containerPort: 3080
+
+# Routes are managed with Gateway API in config/httproute.yaml.
+ingress:
+  enabled: false
+
+# The upload volume is RWO; do not start a second pod before releasing it.
+updateStrategy:
+  type: Recreate
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+volumes:
+  - name: image-volume
+    persistentVolumeClaim:
+      claimName: librechat-images
+volumeMounts:
+  - name: image-volume
+    mountPath: /app/client/public/images
+
+mongodb:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: true
+    existingSecret: librechat-credentials-env
+  persistence:
+    enabled: true
+    existingClaim: librechat-mongodb
+  updateStrategy:
+    type: Recreate
+
+meilisearch:
+  enabled: true
+  persistence:
+    enabled: true
+    existingClaim: librechat-meilisearch
+  auth:
+    existingMasterKeySecret: librechat-credentials-env
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+redis:
+  enabled: false
+
+librechat-rag-api:
+  enabled: false

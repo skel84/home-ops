@@ -1,0 +1,30 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: librechat
+  namespace: argo-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: kubernetes
+  sources:
+    - repoURL: "https://github.com/skel84/home-ops.git"
+      path: kubernetes/apps/librechat/librechat
+      targetRevision: main
+      ref: repo
+    - repoURL: oci://ghcr.io/librechat-ai/librechat-chart/librechat
+      path: .
+      targetRevision: 3.2.7
+      helm:
+        releaseName: librechat
+        valueFiles:
+          - $repo/kubernetes/apps/librechat/librechat/values.yaml
+  destination:
+    name: in-cluster
+    namespace: librechat
+  syncPolicy:
+    # Enable automated sync after the initial diff and bootstrap are verified.
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
