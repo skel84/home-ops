@@ -15,7 +15,7 @@ spec:
       ref: repo
     - repoURL: registry.k8s.io/kro/charts
       chart: kro
-      targetRevision: 0.9.4
+      targetRevision: 0.11.0
       helm:
         releaseName: kro
         valueFiles:
